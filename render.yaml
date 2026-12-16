@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: telegram-video-unlock-bot
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: ./node_modules/.bin/tsx server.ts
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_ID
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: PRIVATE_GROUP_ID
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
