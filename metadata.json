@@ -1,0 +1,6 @@
+{
+  "name": "ভিডিও ভল্ট — টেলিগ্রাম ভিডিও শেয়ারিং ও আনলক বট",
+  "description": "টেলিগ্রাম ভিডিও শেয়ারিং বট, ৩-ধাপের বিজ্ঞাপন আনলক সিস্টেম এবং অ্যাডমিন ড্যাশবোর্ড।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
