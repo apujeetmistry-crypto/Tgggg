@@ -653,7 +653,7 @@ app.post('/api/unlock/deliver', sensitiveActionLimiter, async (req, res) => {
     mode: 'telegram',
     verifiedOnServer: true,
     messageId: delivery.messageId,
-    message: 'অভিনন্দন! আপনার ৩টি ধাপ যাচাই হয়েছে এবং ভিডিওটি সরাসরি আপনার টেলিগ্রাম চ্যাটে পাঠানো হয়েছে।',
+    message: `অভিনন্দন! আপনার ${session.required_steps}টি ধাপ যাচাই হয়েছে এবং ভিডিওটি সরাসরি আপনার টেলিগ্রাম চ্যাটে পাঠানো হয়েছে।`,
   });
 });
 

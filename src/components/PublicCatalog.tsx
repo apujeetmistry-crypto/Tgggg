@@ -10,8 +10,8 @@ interface PublicCatalogProps {
 export function PublicCatalog({ onNavigate }: PublicCatalogProps) {
   const [videos, setVideos] = useState<PublicVideo[]>([]);
   const [bot, setBot] = useState<BotPublicInfo>({ configured: false, connected: false, username: '' });
-  const [unlockSteps, setUnlockSteps] = useState(3);
-  const [countdownSeconds, setCountdownSeconds] = useState(10);
+  const [unlockSteps, setUnlockSteps] = useState(5);
+  const [countdownSeconds, setCountdownSeconds] = useState(20);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -46,7 +46,7 @@ export function PublicCatalog({ onNavigate }: PublicCatalogProps) {
               টেলিগ্রাম ভিডিও ডেলিভারি ও ভেরিফিকেশন পোর্টাল
             </p>
             <h1 className="mt-2.5 text-balance text-3xl font-bold leading-tight text-white sm:text-4xl">
-              নিরাপদ ৩-ধাপের যাচাই শেষে সরাসরি টেলিগ্রামে ভিডিও পান
+              নিরাপদ {unlockSteps}-ধাপের যাচাই শেষে সরাসরি টেলিগ্রামে ভিডিও পান
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300">
               যেকোনো ভিডিওর &ldquo;🎬 ভিডিও দেখুন&rdquo; বাটনে ক্লিক করে {unlockSteps}টি সহজ ধাপ সম্পন্ন করুন। প্রতিটি ধাপ সার্ভার থেকে যাচাই হওয়ার পর ভিডিওটি সরাসরি আপনার টেলিগ্রাম চ্যাটে পৌঁছে যাবে।
@@ -55,13 +55,12 @@ export function PublicCatalog({ onNavigate }: PublicCatalogProps) {
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
               {bot.connected && bot.username ? (
                 <a
-                  href={`https://t.me/${bot.username}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={`https://web.telegram.org/k/#@${bot.username}`}
+                  target="_self"
                   className="inline-flex min-h-[48px] items-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-6 py-3 text-sm font-bold text-slate-950 transition-transform hover:brightness-105 active:scale-[0.99]"
                 >
                   <Send className="h-4 w-4" />
-                  টেলিগ্রাম বটে যান (@{bot.username})
+                  টেলিগ্রাম ওয়েবে বট ওপেন করুন (@{bot.username})
                 </a>
               ) : (
                 <button

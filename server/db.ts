@@ -186,11 +186,16 @@ export function initializeDatabase(): void {
       ad2_url TEXT NOT NULL DEFAULT 'https://nexoratranslation.com/go/hub',
       ad2_script_url TEXT NOT NULL DEFAULT '',
       ad2_enabled INTEGER NOT NULL DEFAULT 1,
-      countdown_seconds INTEGER NOT NULL DEFAULT 10,
-      unlock_steps INTEGER NOT NULL DEFAULT 3,
+      countdown_seconds INTEGER NOT NULL DEFAULT 20,
+      unlock_steps INTEGER NOT NULL DEFAULT 5,
       private_group_id TEXT NOT NULL DEFAULT '',
       extra_ad_urls TEXT NOT NULL DEFAULT '',
       updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS app_migrations (
+      id TEXT PRIMARY KEY,
+      applied_at TEXT NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS admin_accounts (
@@ -259,7 +264,7 @@ export function initializeDatabase(): void {
         id, ad1_name, ad1_id, ad1_url, ad1_script_url, ad1_enabled,
         ad2_name, ad2_id, ad2_url, ad2_script_url, ad2_enabled,
         countdown_seconds, unlock_steps, updated_at
-      ) VALUES (1, ?, ?, ?, ?, 1, ?, ?, ?, ?, 1, 10, 3, ?)
+      ) VALUES (1, ?, ?, ?, ?, 1, ?, ?, ?, ?, 1, 20, 5, ?)
     `).run(
       'Adsterra',
       '32894147',
@@ -271,6 +276,21 @@ export function initializeDatabase(): void {
       '',
       now
     );
+  } else {
+    const migrated = db
+      .prepare('SELECT id FROM app_migrations WHERE id = ?')
+      .get('upgrade_5_steps_20s');
+    if (!migrated) {
+      db.prepare(`
+        UPDATE advertisement_settings
+        SET countdown_seconds = 20, unlock_steps = 5, updated_at = ?
+        WHERE id = 1 AND countdown_seconds = 10 AND unlock_steps = 3
+      `).run(now);
+      db.prepare('INSERT OR IGNORE INTO app_migrations (id, applied_at) VALUES (?, ?)').run(
+        'upgrade_5_steps_20s',
+        now
+      );
+    }
   }
 
   // Seed initial sample videos if empty so the catalog and 3-step flow work out of the box

@@ -97,8 +97,8 @@ export function AdminDashboard({
   const [ad2ScriptUrl, setAd2ScriptUrl] = useState('');
   const [ad2Enabled, setAd2Enabled] = useState(true);
 
-  const [countdownSeconds, setCountdownSeconds] = useState('10');
-  const [unlockSteps, setUnlockSteps] = useState('3');
+  const [countdownSeconds, setCountdownSeconds] = useState('20');
+  const [unlockSteps, setUnlockSteps] = useState('5');
   const [privateGroupId, setPrivateGroupId] = useState('');
   const [extraAdUrls, setExtraAdUrls] = useState('');
   const [savingSettings, setSavingSettings] = useState(false);
@@ -355,8 +355,8 @@ export function AdminDashboard({
           ad2_url: ad2Url,
           ad2_script_url: ad2ScriptUrl,
           ad2_enabled: ad2Enabled,
-          countdown_seconds: Number(countdownSeconds) || 10,
-          unlock_steps: Number(unlockSteps) || 3,
+          countdown_seconds: Number(countdownSeconds) || 20,
+          unlock_steps: Number(unlockSteps) || 5,
           private_group_id: privateGroupId.trim(),
           extra_ad_urls: extraAdUrls.trim(),
         }),
@@ -1027,7 +1027,7 @@ export function AdminDashboard({
                 </div>
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                    মোট আনলক ধাপের সংখ্যা (ডিফল্ট ৩)
+                    মোট আনলক ধাপের সংখ্যা (ডিফল্ট ৫)
                   </label>
                   <input
                     type="number"
@@ -1054,7 +1054,7 @@ export function AdminDashboard({
                     className="w-full rounded-xl border border-slate-700 bg-[#0B111E] p-3 text-xs text-white placeholder:text-slate-600 focus:border-emerald-400 focus:outline-none"
                   />
                   <p className="mt-1 text-[11px] text-slate-400">
-                    সবগুলো সক্রিয় বিজ্ঞাপন ধাপ অনুযায়ী একটার পর একটা দেখানো হবে।
+                    প্রতিটি পেজের উপরে ও নিচে একাধিক বিজ্ঞাপন একসাথে ও ধাপে ধাপে চলবে।
                   </p>
                 </div>
 
@@ -1264,7 +1264,7 @@ export function AdminDashboard({
                   ০৩. Adsterra এবং Theadbid বিজ্ঞাপন সেটআপ
                 </h3>
                 <p className="text-xs text-slate-300">
-                  &ldquo;বিজ্ঞাপন ও টাইমার&rdquo; ট্যাবে গিয়ে আপনার Adsterra (ID: 32894147) এবং Theadbid লিংক, অফিশিয়াল HTTPS স্ক্রিপ্ট URL, কাউন্টডাউন সেকেন্ড (১০ সেকেন্ড) এবং আনলক ধাপ (৩ ধাপ) কনফিগার করুন।
+                  &ldquo;বিজ্ঞাপন ও টাইমার&rdquo; ট্যাবে গিয়ে আপনার Adsterra (ID: 32894147), Theadbid এবং অতিরিক্ত বিজ্ঞাপন লিংক, অফিশিয়াল HTTPS স্ক্রিপ্ট URL, কাউন্টডাউন সেকেন্ড (২০ সেকেন্ড) এবং আনলক ধাপ (৫ ধাপ) কনফিগার করুন।
                 </p>
               </div>
 

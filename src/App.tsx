@@ -57,7 +57,7 @@ export default function App() {
                 unlockMatch ? 'text-emerald-400' : ''
               }`}
             >
-              ৩-ধাপ আনলক
+              ভিডিও আনলক
             </button>
             <button
               type="button"

@@ -101,6 +101,13 @@ function formatBanglaDate(isoDate: string): string {
   }
 }
 
+function buildWatchButtonKeyboard(verificationUrl: string) {
+  if (verificationUrl.startsWith('https://')) {
+    return Markup.inlineKeyboard([[Markup.button.webApp('🎬 ভিডিও দেখুন', verificationUrl)]]);
+  }
+  return Markup.inlineKeyboard([[Markup.button.url('🎬 ভিডিও দেখুন', verificationUrl)]]);
+}
+
 async function sendVideoCardMessage(
   ctx: {
     reply: (text: string, extra?: Record<string, unknown>) => Promise<unknown>;
@@ -124,7 +131,7 @@ async function sendVideoCardMessage(
     `📅 আপলোড: ${formatBanglaDate(video.created_at)}\n` +
     `🔓 নিচের বাটনে ক্লিক করে ধাপগুলো সম্পন্ন করুন।`;
 
-  const keyboard = Markup.inlineKeyboard([[Markup.button.url('🎬 ভিডিও দেখুন', verificationUrl)]]);
+  const keyboard = buildWatchButtonKeyboard(verificationUrl);
 
   if (video.thumbnail_file_id && ctx.replyWithPhoto) {
     try {
@@ -611,7 +618,7 @@ export async function startTelegramBot(): Promise<BotStatusInfo> {
             `🆔 আইডি: ${created.id}\n` +
             `🎬 শিরোনাম: ${created.title}\n` +
             `সব ইউজার এখন পাবলিক লিস্টে দেখতে পাবে।`,
-          Markup.inlineKeyboard([[Markup.button.url('🎬 ভিডিও দেখুন', verificationUrl)]])
+          buildWatchButtonKeyboard(verificationUrl)
         );
         return;
       }
@@ -751,7 +758,7 @@ export async function startTelegramBot(): Promise<BotStatusInfo> {
         const verificationUrl = buildSignedVerificationUrl(created.id, tgId);
         await ctx.reply(
           `✅ ভিডিও প্রকাশিত হয়েছে!\n🆔 আইডি: ${created.id}\n🎬 শিরোনাম: ${created.title}`,
-          Markup.inlineKeyboard([[Markup.button.url('🎬 ভিডিও দেখুন', verificationUrl)]])
+          buildWatchButtonKeyboard(verificationUrl)
         );
         return;
       }
@@ -814,7 +821,7 @@ export async function startTelegramBot(): Promise<BotStatusInfo> {
           `🎬 শিরোনাম: ${created.title}\n` +
           `📅 তারিখ: ${formatBanglaDate(created.created_at)}\n\n` +
           `সব ইউজার এখন /start অথবা /videos দিয়ে এই ভিডিওটি দেখতে পাবে।`,
-        Markup.inlineKeyboard([[Markup.button.url('🎬 ভিডিও দেখুন', verificationUrl)]])
+        buildWatchButtonKeyboard(verificationUrl)
       );
       return;
     }
@@ -931,10 +938,11 @@ export async function deliverVideoToTelegram(params: {
     };
   }
 
+  const stepsCount = getAdSettings().unlock_steps;
   const caption =
     `🎬 *${escapeMarkdown(params.video.title)}*\n\n` +
     (params.video.description ? `${escapeMarkdown(params.video.description)}\n\n` : '') +
-    `✅ আপনার ৩-ধাপের ভেরিফিকেশন সম্পন্ন হয়েছে। উপভোগ করুন!`;
+    `✅ আপনার ${stepsCount}-ধাপের ভেরিফিকেশন সম্পন্ন হয়েছে। উপভোগ করুন!`;
 
   try {
     const sent = await botInstance.telegram.sendVideo(params.telegramUserId, params.video.file_id, {
@@ -984,9 +992,11 @@ export async function deliverVideoToTelegram(params: {
         return {
           ok: false,
           reason: 'needs_bot_start',
-          claimUrl: `https://t.me/${botStatus.username}?start=deliver_${params.sessionId}`,
+          claimUrl: `https://web.telegram.org/k/#?tgaddr=${encodeURIComponent(
+            `tg://resolve?domain=${botStatus.username}&start=deliver_${params.sessionId}`
+          )}`,
           error:
-            'বট সরাসরি মেসেজ পাঠাতে পারছে না কারণ আপনি এখনো বটে /start চাপেননি। নিচের বাটনে ক্লিক করে বট চালু করলেই ভিডিও চলে যাবে।',
+            'বট সরাসরি মেসেজ পাঠাতে পারছে না কারণ আপনি এখনো বটে /start চাপেননি। নিচের বাটনে ক্লিক করে টেলিগ্রাম ওয়েব থেকে বট চালু করলেই ভিডিও চলে যাবে।',
         };
       }
 

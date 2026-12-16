@@ -38,9 +38,34 @@ function getSafeScriptUrl(raw: string): string | null {
   }
 }
 
-export function AdPlacement({ position, stepNumber, settings }: AdPlacementProps) {
-  const scriptContainerRef = useRef<HTMLDivElement | null>(null);
+function AdScriptSlot({ scriptUrl }: { scriptUrl: string }) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    container.innerHTML = '';
+
+    const script = document.createElement('script');
+    script.src = scriptUrl;
+    script.async = true;
+    script.setAttribute('data-cfasync', 'false');
+    container.appendChild(script);
+
+    return () => {
+      container.innerHTML = '';
+    };
+  }, [scriptUrl]);
+
+  return (
+    <div
+      ref={containerRef}
+      className="min-h-[90px] w-full overflow-hidden rounded-lg bg-[#0B111E]"
+    />
+  );
+}
+
+export function AdPlacement({ position, stepNumber, settings }: AdPlacementProps) {
   const activeList = useMemo<AdEntry[]>(() => {
     const list: AdEntry[] = [];
     if (settings.ad1_enabled && (settings.ad1_url || settings.ad1_script_url)) {
@@ -67,7 +92,7 @@ export function AdPlacement({ position, stepNumber, settings }: AdPlacementProps
       extras.forEach((url, idx) => {
         if (getSafeExternalUrl(url)) {
           list.push({
-            name: `Ad Network ${idx + 3}`,
+            name: `অ্যাড নেটওয়ার্ক ${idx + 3}`,
             adId: '',
             url,
             scriptUrl: '',
@@ -78,71 +103,71 @@ export function AdPlacement({ position, stepNumber, settings }: AdPlacementProps
     return list;
   }, [settings]);
 
-  // Sequence ads one after another across Top/Bottom and Steps 1..N
-  const slotIndex =
-    activeList.length > 0
-      ? ((stepNumber - 1) * 2 + (position === 'bottom' ? 1 : 0)) % activeList.length
-      : 0;
-  const activeNetwork = activeList[slotIndex] || null;
-  const safeHref = activeNetwork ? getSafeExternalUrl(activeNetwork.url) : null;
-  const safeScriptSrc = activeNetwork ? getSafeScriptUrl(activeNetwork.scriptUrl) : null;
+  // Show multiple ads per section (minimum 2 top + 2 bottom = 4+ ads per page;
+  // scales up automatically when extra ad URLs are configured)
+  const slots = useMemo(() => {
+    if (activeList.length === 0) return [];
+    const totalPerPage = Math.min(6, Math.max(4, activeList.length));
+    const topCount = Math.ceil(totalPerPage / 2);
+    const bottomCount = totalPerPage - topCount;
+    const count = position === 'top' ? topCount : bottomCount;
+    const sectionOffset = position === 'top' ? 0 : topCount;
 
-  useEffect(() => {
-    const container = scriptContainerRef.current;
-    if (!container) return;
-    container.innerHTML = '';
+    return Array.from({ length: count }, (_, idx) => {
+      const listIndex = ((stepNumber - 1) * 2 + sectionOffset + idx) % activeList.length;
+      return {
+        entry: activeList[listIndex],
+        slotNum: idx + 1,
+      };
+    });
+  }, [activeList, position, stepNumber]);
 
-    if (!safeScriptSrc) return;
-    const script = document.createElement('script');
-    script.src = safeScriptSrc;
-    script.async = true;
-    script.setAttribute('data-cfasync', 'false');
-    container.appendChild(script);
-
-    return () => {
-      container.innerHTML = '';
-    };
-  }, [safeScriptSrc, stepNumber, position]);
-
-  if (!activeNetwork || (!safeHref && !safeScriptSrc)) {
+  if (slots.length === 0) {
     return null;
   }
 
   return (
     <aside
-      aria-label={position === 'top' ? 'উপরের বিজ্ঞাপন' : 'নিচের বিজ্ঞাপন'}
-      className="w-full overflow-hidden rounded-xl border border-slate-800/90 bg-[#111827] p-2.5 sm:p-3"
+      aria-label={position === 'top' ? 'উপরের বিজ্ঞাপনসমূহ' : 'নিচের বিজ্ঞাপনসমূহ'}
+      className="grid gap-3"
     >
-      <div className="mb-2 flex items-center justify-between px-1 text-[11px] text-slate-400">
-        <span>বিজ্ঞাপন</span>
-        <span className="font-mono-tabular text-slate-500">
-          {activeNetwork.name}
-          {activeNetwork.adId ? ` · ${activeNetwork.adId}` : ''}
-        </span>
-      </div>
+      {slots.map(({ entry, slotNum }) => {
+        const safeHref = getSafeExternalUrl(entry.url);
+        const safeScriptSrc = getSafeScriptUrl(entry.scriptUrl);
+        if (!safeHref && !safeScriptSrc) return null;
 
-      {/* Official Ad Network Script Slot (if HTTPS script URL is configured) */}
-      {safeScriptSrc && (
-        <div
-          ref={scriptContainerRef}
-          className="min-h-[90px] w-full overflow-hidden rounded-lg bg-[#0B111E]"
-        />
-      )}
+        return (
+          <div
+            key={`${position}-${stepNumber}-${slotNum}-${entry.name}-${safeHref || safeScriptSrc}`}
+            className="w-full overflow-hidden rounded-xl border border-slate-800/90 bg-[#111827] p-2.5"
+          >
+            <div className="mb-1.5 flex items-center justify-between px-1 text-[11px] text-slate-400">
+              <span>বিজ্ঞাপন · {position === 'top' ? slotNum : slotNum + 2}</span>
+              <span className="font-mono-tabular text-slate-500">
+                {entry.name}
+                {entry.adId ? ` · ${entry.adId}` : ''}
+              </span>
+            </div>
 
-      {/* Direct live ad viewport without any "Visit" placeholder button */}
-      {!safeScriptSrc && safeHref && (
-        <div className="w-full overflow-hidden rounded-lg border border-slate-800/70 bg-[#0B111E]">
-          <iframe
-            key={`${position}-${stepNumber}-${safeHref}`}
-            src={safeHref}
-            title={`${activeNetwork.name} বিজ্ঞাপন (ধাপ ${stepNumber})`}
-            loading="eager"
-            referrerPolicy="no-referrer-when-downgrade"
-            sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
-            className="h-[220px] w-full border-0 sm:h-[260px]"
-          />
-        </div>
-      )}
+            {safeScriptSrc ? (
+              <AdScriptSlot scriptUrl={safeScriptSrc} />
+            ) : (
+              safeHref && (
+                <div className="w-full overflow-hidden rounded-lg border border-slate-800/70 bg-[#0B111E]">
+                  <iframe
+                    src={safeHref}
+                    title={`${entry.name} বিজ্ঞাপন (ধাপ ${stepNumber}-${slotNum})`}
+                    loading="eager"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+                    className="h-[155px] w-full border-0 sm:h-[185px]"
+                  />
+                </div>
+              )
+            )}
+          </div>
+        );
+      })}
     </aside>
   );
 }

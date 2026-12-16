@@ -109,8 +109,8 @@ def init_db() -> None:
                 ad2_url TEXT NOT NULL DEFAULT 'https://nexoratranslation.com/go/hub',
                 ad2_script_url TEXT NOT NULL DEFAULT '',
                 ad2_enabled INTEGER NOT NULL DEFAULT 1,
-                countdown_seconds INTEGER NOT NULL DEFAULT 10,
-                unlock_steps INTEGER NOT NULL DEFAULT 3,
+                countdown_seconds INTEGER NOT NULL DEFAULT 20,
+                unlock_steps INTEGER NOT NULL DEFAULT 5,
                 updated_at TEXT NOT NULL
             );
 

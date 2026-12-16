@@ -26,6 +26,8 @@ declare global {
       WebApp?: {
         initData?: string;
         ready?: () => void;
+        expand?: () => void;
+        close?: () => void;
       };
     };
   }
@@ -121,6 +123,7 @@ export function UnlockFlow({ videoId, adminToken, onNavigate }: UnlockFlowProps)
 
   useEffect(() => {
     window.Telegram?.WebApp?.ready?.();
+    window.Telegram?.WebApp?.expand?.();
   }, []);
 
   useEffect(() => {
@@ -336,8 +339,14 @@ export function UnlockFlow({ videoId, adminToken, onNavigate }: UnlockFlowProps)
         ? 1
         : 0;
 
-  const botDeepLink = botInfo.username
-    ? `https://t.me/${botInfo.username}?start=video_${video.id}`
+  const isInTelegramWebApp = Boolean(window.Telegram?.WebApp?.initData);
+  const botWebLink = botInfo.username
+    ? `https://web.telegram.org/k/#?tgaddr=${encodeURIComponent(
+        `tg://resolve?domain=${botInfo.username}&start=video_${video.id}`
+      )}`
+    : '';
+  const botWebChatLink = botInfo.username
+    ? `https://web.telegram.org/k/#@${botInfo.username}`
     : '';
 
   return (
@@ -409,15 +418,14 @@ export function UnlockFlow({ videoId, adminToken, onNavigate }: UnlockFlowProps)
             </div>
 
             <div className="mt-4 flex flex-col gap-2.5">
-              {botDeepLink && (
+              {botWebLink && (
                 <a
-                  href={botDeepLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={botWebLink}
+                  target="_self"
                   className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-5 py-3 text-sm font-bold text-slate-950"
                 >
                   <Send className="h-4 w-4" />
-                  টেলিগ্রাম বটে ওপেন করুন (@{botInfo.username})
+                  টেলিগ্রাম ওয়েবে ওপেন করুন (@{botInfo.username})
                 </a>
               )}
 
@@ -576,23 +584,30 @@ export function UnlockFlow({ videoId, adminToken, onNavigate }: UnlockFlowProps)
               {deliveryResult.claimUrl ? (
                 <a
                   href={deliveryResult.claimUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target="_self"
                   className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-6 py-2.5 text-sm font-bold text-slate-950"
                 >
                   <Send className="h-4 w-4" />
-                  বট চালু করে ভিডিও নিন
+                  টেলিগ্রাম ওয়েবে বট চালু করে ভিডিও নিন
                 </a>
+              ) : isInTelegramWebApp ? (
+                <button
+                  type="button"
+                  onClick={() => window.Telegram?.WebApp?.close?.()}
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-6 py-2.5 text-sm font-bold text-slate-950"
+                >
+                  <Send className="h-4 w-4" />
+                  টেলিগ্রাম চ্যাটে ফিরুন
+                </button>
               ) : (
-                botInfo.username && (
+                botWebChatLink && (
                   <a
-                    href={`https://t.me/${botInfo.username}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={botWebChatLink}
+                    target="_self"
                     className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-6 py-2.5 text-sm font-bold text-slate-950"
                   >
                     <Send className="h-4 w-4" />
-                    টেলিগ্রামে ফিরে যান
+                    টেলিগ্রাম ওয়েবে ফিরে যান
                   </a>
                 )
               )}
